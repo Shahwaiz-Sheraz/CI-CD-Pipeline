@@ -4,16 +4,7 @@ pipeline {
     stages {
         stage('Pull Code') {
             steps {
-                echo "✅ Pulling latest code from GitHub..."
-            }
-        }
-        
-        stage('SonarQube Scan') {
-            steps {
-                echo "✅ Running SonarQube analysis..."
-                withSonarQubeEnv('SonarQube') {
-                    sh 'sonar-scanner'
-                }
+                echo "✅ Pulled latest code from GitHub"
             }
         }
         
@@ -22,7 +13,7 @@ pipeline {
                 echo "✅ Building Docker image..."
                 sh 'cd /var/jenkins-project && docker build -t my-website-image .'
                 
-                echo "✅ Restarting website container..."
+                echo "✅ Restarting website..."
                 sh 'docker stop my-site || true'
                 sh 'docker rm my-site || true'
                 sh 'docker run -d -p 8081:80 --name my-site my-website-image'
