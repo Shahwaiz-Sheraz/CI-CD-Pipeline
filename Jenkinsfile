@@ -10,10 +10,6 @@ pipeline {
         disableConcurrentBuilds()
     }
 
-    environment {
-        SCANNER_HOME = tool 'SonarScanner'
-    }
-
     stages {
         stage('Pull Code') {
             steps {
@@ -26,7 +22,15 @@ pipeline {
                 echo "🔍 Analyzing source code..."
 
                 withSonarQubeEnv('SonarQube') {
-                    sh "${SCANNER_HOME}/bin/sonar-scanner"
+                    sh '''
+                        docker run --rm \
+                            --network devops-network \
+                            --volumes-from jenkins \
+                            -w "$WORKSPACE" \
+                            -e SONAR_HOST_URL \
+                            -e SONAR_TOKEN="$SONAR_AUTH_TOKEN" \
+                            sonarsource/sonar-scanner-cli:latest
+                    '''
                 }
             }
         }
