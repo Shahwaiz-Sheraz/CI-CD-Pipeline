@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -9,10 +10,24 @@ pipeline {
         disableConcurrentBuilds()
     }
 
+    environment {
+        SCANNER_HOME = tool 'SonarScanner'
+    }
+
     stages {
         stage('Pull Code') {
             steps {
                 echo "✅ Pulled latest code from GitHub"
+            }
+        }
+
+        stage('SonarQube Analysis') {
+            steps {
+                echo "🔍 Analyzing source code..."
+
+                withSonarQubeEnv('SonarQube') {
+                    sh "${SCANNER_HOME}/bin/sonar-scanner"
+                }
             }
         }
 
